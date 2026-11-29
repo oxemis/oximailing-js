@@ -1,0 +1,15 @@
+{
+  // Build to dist/ (ESM + .d.ts). Without the Node types: the library only uses standard Web APIs.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "noEmit": false,
+    "outDir": "dist",
+    "rootDir": "src",
+    "declaration": true,
+    "declarationMap": false,
+    "sourceMap": false,
+    "removeComments": false
+  },
+  "include": ["src"]
+}

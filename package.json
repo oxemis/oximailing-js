@@ -1,0 +1,56 @@
+{
+  "name": "@oxemis/oximailing",
+  "version": "1.0.0",
+  "description": "Official TypeScript / JavaScript client for the OxiMailing API (emailing, transactional emails, contact lists, tracking). Node, Deno, Bun and edge functions, no dependency.",
+  "keywords": [
+    "oximailing",
+    "oxemis",
+    "email",
+    "emailing",
+    "transactional",
+    "newsletter",
+    "api",
+    "sdk"
+  ],
+  "homepage": "https://github.com/oxemis/oximailing-js",
+  "bugs": {
+    "url": "https://github.com/oxemis/oximailing-js/issues",
+    "email": "support@oxemis.com"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oxemis/oximailing-js.git"
+  },
+  "license": "MIT",
+  "author": "Oxemis <support@oxemis.com>",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "check": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "prepublishOnly": "npm run check && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "typescript": "^7.0.2"
+  }
+}
