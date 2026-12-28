@@ -41,7 +41,7 @@ export type {
 export { HistoryAPI, ToolsAPI } from "./components/history.ts";
 export type { HistoryOptions, LogsOptions } from "./components/history.ts";
 export { ListsAPI } from "./components/lists.ts";
-export type { ContactsInput, GetContactsOptions, GetListsOptions } from "./components/lists.ts";
+export type { ContactsInput, GetContactsOptions, GetListsOptions, SetTrackingConsentOptions } from "./components/lists.ts";
 export { SendAPI } from "./components/send.ts";
 export type { CapacityPlanning } from "./components/send.ts";
 export { TrackingAPI } from "./components/tracking.ts";

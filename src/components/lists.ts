@@ -15,6 +15,7 @@ import {
   ContactList,
   ContactPage,
 } from "../objects/lists.ts";
+import { Recipient } from "../objects/message.ts";
 import { Component, type EmailList, emailList } from "./component.ts";
 
 /** Options of {@link ListsAPI.getLists}. */
@@ -31,6 +32,15 @@ export interface GetContactsOptions {
   limit?: number | undefined;
   /** Number of contacts to skip (0-based). */
   offset?: number | undefined;
+}
+
+/** Options of {@link ListsAPI.setTrackingConsent}. */
+export interface SetTrackingConsentOptions {
+  /**
+   * Replace the choice made by the recipients themselves (default false). Only if they have since told you of
+   * a different choice.
+   */
+  overwriteRecipientChoice?: boolean | undefined;
 }
 
 /**
@@ -226,6 +236,42 @@ export class ListsAPI extends Component {
   ): Promise<ContactImportResult> {
     const json = await this.http.json("POST", `/lists/${encodeURIComponent(String(listId))}/contacts`, {
       form: { contacts: encodeJson(normalizeContacts(contacts)), mode },
+    });
+    return new ContactImportResult(json);
+  }
+
+  /**
+   * Sets the consent to open tracking (GDPR / French CNIL) of contacts of a list. Their other fields are not
+   * changed; an address which is not in the list yet is added to it.
+   *
+   * When recipients made a different choice themselves (consent link of your emails, subscription form), their
+   * choice is kept: see {@link ContactImportResult.consentKept}.
+   *
+   * @param listId   ID of the list.
+   * @param consents Consent by address: `{ "jane@example.com": true, "joe@example.com": false }`.
+   * @param options  `overwriteRecipientChoice`: replace the choice made by the recipients themselves.
+   * @throws {OxiMailingError} 404 when there is no list with this ID
+   * @throws {OxiMailingError} 666 when a consent is not a boolean
+   * @see https://api.oximailing.com/doc/#/contacts/post_lists__ListId__contacts
+   */
+  async setTrackingConsent(
+    listId: number,
+    consents: Readonly<Record<string, boolean>>,
+    options: SetTrackingConsentOptions = {},
+  ): Promise<ContactImportResult> {
+    const contacts: Record<string, Record<string, unknown>> = {};
+    for (const [email, consent] of Object.entries(consents)) {
+      if (typeof consent !== "boolean") {
+        throw OxiMailingError.library("Each consent must be a boolean, by address.");
+      }
+      contacts[email] = { [Recipient.TRACKING_CONSENT_KEY]: consent };
+    }
+    const json = await this.http.json("POST", `/lists/${encodeURIComponent(String(listId))}/contacts`, {
+      form: {
+        contacts: encodeJson(contacts),
+        mode: ContactImportMode.UPDATE,
+        overwriteRecipientChoice: options.overwriteRecipientChoice === true ? "1" : undefined,
+      },
     });
     return new ContactImportResult(json);
   }

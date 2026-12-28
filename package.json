@@ -1,6 +1,6 @@
 {
   "name": "@oxemis/oximailing",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Official TypeScript / JavaScript client for the OxiMailing API (emailing, transactional emails, contact lists, tracking). Node, Deno, Bun and edge functions, no dependency.",
   "keywords": [
     "oximailing",

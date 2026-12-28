@@ -152,6 +152,31 @@ test("addContacts in the body, three input forms", async () => {
   assert.equal(error.reason, "INVALID_ARGUMENT");
 });
 
+test("setTrackingConsent", async () => {
+  const { api, client } = makeClient();
+  api.json({ added: 0, invalid: 0, ignored: 0, updated: 2, consentKept: 1 });
+  const result = await client.listsAPI.setTrackingConsent(4, { "jane@example.com": true, "joe@example.com": false });
+  assertRoute(api.last, "POST", "/lists/4/contacts");
+  assert.equal(new URL(api.last.url).search, "");
+  assert.deepEqual(await form(api.last), {
+    contacts: '{"jane@example.com":{"trackingConsent":true},"joe@example.com":{"trackingConsent":false}}',
+    mode: "update",
+  });
+  assert.equal(result.updated, 2);
+  assert.equal(result.consentKept, 1);
+
+  api.json({ updated: 1 });
+  const other = await client.listsAPI.setTrackingConsent(4, { "jane@example.com": true }, { overwriteRecipientChoice: true });
+  assert.equal((await form(api.last))["overwriteRecipientChoice"], "1");
+  assert.equal(other.consentKept, 0);
+
+  // From JavaScript, nothing prevents a string: "false" must not be sent as a consent.
+  const wrong = { "jane@example.com": "false" } as unknown as Record<string, boolean>;
+  const error = await rejection(client.listsAPI.setTrackingConsent(4, wrong));
+  assert.ok(error instanceof OxiMailingError);
+  assert.equal(error.reason, "INVALID_ARGUMENT");
+});
+
 test("deleteContacts", async () => {
   const { api, client } = makeClient();
   api.json({ deleted: 1, not_found: 1 });

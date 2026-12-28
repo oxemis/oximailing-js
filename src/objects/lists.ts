@@ -116,7 +116,7 @@ export class ContactPage {
   }
 }
 
-/** Result of {@link ListsAPI.addContacts}. */
+/** Result of {@link ListsAPI.addContacts} and {@link ListsAPI.setTrackingConsent}. */
 export class ContactImportResult extends ApiObject {
   /** Number of contacts added. */
   readonly added: number;
@@ -126,6 +126,11 @@ export class ContactImportResult extends ApiObject {
   readonly ignored: number;
   /** Number of contacts already in the list and updated (mode "update"). */
   readonly updated: number;
+  /**
+   * Number of contacts whose consent to open tracking was not applied, because the recipients made a different
+   * choice themselves (also counted in `updated` or `added`).
+   */
+  readonly consentKept: number;
 
   constructor(raw: unknown = {}) {
     super(raw);
@@ -134,6 +139,7 @@ export class ContactImportResult extends ApiObject {
     this.invalid = data.int("invalid");
     this.ignored = data.int("ignored");
     this.updated = data.int("updated");
+    this.consentKept = data.int("consentKept");
   }
 }
 

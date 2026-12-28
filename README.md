@@ -1,7 +1,7 @@
 # Official OxiMailing TypeScript / JavaScript client
 
 ![MIT License](https://img.shields.io/badge/license-MIT-007EC7.svg?style=flat-square)
-![Current Version](https://img.shields.io/badge/version-1.0.0-green.svg)
+![Current Version](https://img.shields.io/badge/version-1.1.0-green.svg)
 
 This repository contains the official TypeScript / JavaScript client for the [OxiMailing API](https://api.oximailing.com/doc/).
 You don't need to know the API to use it: every route is wrapped in a documented, typed method.
@@ -153,7 +153,7 @@ The constructor accepts an optional third parameter:
 const client = new OxiMailingClient(login, password, {
   timeout: 30_000,        // maximum duration of a request, in MILLISECONDS (default 30000; 0 = no limit)
   maxRetries: 3,          // retries on HTTP 429 "too many requests" (default 3)
-  userAgent: "MyApp/2.1", // appended to the User-Agent header: "oximailing-js/1.0.0 (Node.js/22) MyApp/2.1"
+  userAgent: "MyApp/2.1", // appended to the User-Agent header: "oximailing-js/1.1.0 (Node.js/22) MyApp/2.1"
   // baseUrl: "https://api.oximailing.com",
   // fetch: myFetch,      // a function compatible with fetch: tests, proxies, logging
 });
@@ -418,7 +418,8 @@ are always recorded. Give the consent of each named recipient:
 new Recipient("jane@example.com", { trackingConsent: true }); // or false; not set: tracked until September 30, 2026, declining after
 ```
 
-When sending to a [contact list](#sending-to-a-contact-list), the consent is read from each contact. By default,
+When sending to a [contact list](#sending-to-a-contact-list), the consent is read from each contact
+([how to set it](#tracking-consent-of-the-contacts)). By default,
 `#TRCKCONSENT#` points to the consent page of the tracking server, and OxiMailing remembers the choice of each
 recipient. To use your own page (OxiMailing then relies only on the consent you send):
 
@@ -524,6 +525,23 @@ await client.listsAPI.deleteContacts(list.id, ["joe@example.com"]);
 await client.listsAPI.renameList(list.id, "Newsletter 2027");
 await client.listsAPI.deleteList(list.id);
 ```
+
+### Tracking consent of the contacts
+
+Set the consent to open tracking of contacts of a list, without changing their other fields (an address which is
+not in the list yet is added to it):
+
+```ts
+const consents = await client.listsAPI.setTrackingConsent(list.id, {
+  "jane@example.com": true,
+  "joe@example.com": false,
+});
+console.log(`${consents.updated} updated, ${consents.consentKept} choices kept`);
+```
+
+When recipients made a different choice themselves (`#TRCKCONSENT#` link of your emails, subscription form),
+their choice is kept. Pass `{ overwriteRecipientChoice: true }` as third argument to replace it,
+only if they have since told you of a different choice.
 
 ## Unsubscribe lists and bounce list
 
